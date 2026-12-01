@@ -55,8 +55,18 @@ public class UsuarioController {
     // 4. Registro de nuevos usuarios
     @PostMapping("/registro")
     public ResponseEntity<?> registrarUsuario(@RequestBody Usuario usuario) {
+        if (usuario.getCedula() == null || usuario.getCedula().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "El número de cédula es obligatorio."));
+        }
+
+        usuario.setCedula(usuario.getCedula().trim());
+
         if (usuarioRepository.findByEmail(usuario.getEmail()).isPresent()) {
             return ResponseEntity.badRequest().body(Map.of("error", "El correo electrónico ya está registrado."));
+        }
+
+        if (usuarioRepository.findByCedula(usuario.getCedula()).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "El número de cédula ya está registrado."));
         }
 
         if (usuario.getRol() == null || usuario.getRol().isEmpty()) {

@@ -8,12 +8,99 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/estilos.css">
     <style>
-        /* Adaptación de las tarjetas y contenedores al tema oscuro/glassmorphism */
-        .navbar-custom {
-            background: rgba(31, 61, 43, 0.85);
-            backdrop-filter: blur(8px);
+        body {
+            background: linear-gradient(135deg, #1f3d2b 0%, #2b1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* LAYOUT CON SIDEBAR */
+        .wrapper {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* MENÚ LATERAL (SIDEBAR) */
+        #sidebar {
+            min-width: 260px;
+            max-width: 260px;
+            background: rgba(20, 35, 25, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(212, 164, 75, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        #sidebar.collapsed {
+            margin-left: -260px;
+        }
+
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: rgba(43, 26, 26, 0.85);
             border-bottom: 1px solid rgba(212, 164, 75, 0.3);
         }
+
+        #sidebar .components {
+            padding: 20px 10px;
+        }
+
+        .sidebar-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            color: #e0e0e0;
+            border: 1px solid transparent;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-btn:hover {
+            background: rgba(212, 164, 75, 0.15);
+            color: #d4a44b;
+            border-color: rgba(212, 164, 75, 0.4);
+        }
+
+        .sidebar-btn.active {
+            background: #d4a44b !important;
+            color: #1a1a1a !important;
+            font-weight: bold;
+            border-color: #d4a44b;
+        }
+
+        .btn-toggle-sidebar {
+            background: rgba(212, 164, 75, 0.2);
+            border: 1px solid rgba(212, 164, 75, 0.4);
+            color: #d4a44b;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-toggle-sidebar:hover {
+            background: #d4a44b;
+            color: #1a1a1a;
+        }
+
+        #content {
+            width: 100%;
+            padding: 25px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Adaptación de las tarjetas y contenedores al tema oscuro/glassmorphism */
         .card-custom {
             background: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(8px);
@@ -31,8 +118,9 @@
         }
         .btn-gold {
             background-color: #d4a44b;
-            color: #fff;
+            color: #1a1a1a;
             border: none;
+            font-weight: bold;
         }
         .btn-gold:hover {
             background-color: #b8892f;
@@ -41,74 +129,188 @@
         .text-gold {
             color: #d4a44b !important;
         }
+        .form-control, .form-select {
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #ffffff;
+            border: 1px solid rgba(212, 164, 75, 0.4);
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+            border-color: #d4a44b;
+            box-shadow: none;
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .recibo-inline {
+            background: rgba(15, 22, 16, 0.9);
+            border: 1px dashed rgba(212, 164, 75, 0.55);
+            border-radius: 8px;
+            padding: 14px 18px;
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;
+                z-index: 999;
+                height: 100vh;
+            }
+            #sidebar.collapsed {
+                margin-left: -260px;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #area-impresion-factura, #area-impresion-factura * {
+                visibility: visible;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            #area-impresion-factura {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .d-print-none {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- PASO 1: BARRA SUPERIOR Y NAVEGACIÓN -->
-    <nav class="navbar navbar-dark navbar-custom mb-4 sticky-top">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand fw-bold text-gold" href="#">🍽️ Menú para Clientes</a>
+    <div class="wrapper">
+        <!-- MENÚ LATERAL IZQUIERDO (SIDEBAR) -->
+        <nav id="sidebar" class="d-print-none">
             <div>
-                <button class="btn btn-gold me-2" data-bs-toggle="modal" data-bs-target="#modalCarrito">
-                    🛒 Carrito (<span id="cant-carrito">0</span>)
+                <div class="sidebar-header">
+                    <h4 class="text-gold fw-bold mb-0">🍽️ Restaurante</h4>
+                    <small class="text-light opacity-75">Vista del Cliente</small>
+                </div>
+
+                <div class="components">
+                    <button class="sidebar-btn active" id="btn-sec-menu" onclick="mostrarSeccion('seccion-menu')">
+                        <span>📋 Ver el Menú</span>
+                    </button>
+
+                    <button class="sidebar-btn" id="btn-sec-pedidos" onclick="mostrarSeccion('seccion-pedidos')">
+                        <span>📦 Mis Pedidos</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-3 border-top border-secondary">
+                <button class="btn btn-outline-danger w-100 fw-bold" onclick="cerrarSesion()">
+                    🚪 Cerrar Sesión
                 </button>
-                <button class="btn btn-outline-light me-2" data-bs-toggle="modal" data-bs-target="#modalPerfil" onclick="cargarDatosPerfil()">
-                    👤 Mi Perfil
-                </button>
-                <button class="btn btn-outline-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
             </div>
-        </div>
-    </nav>
+        </nav>
 
-    <div class="container">
-        <!-- SECCIÓN DE SEGUIMIENTO DE PEDIDOS -->
-        <div class="card card-custom shadow-sm mb-4 border-0">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 text-gold">📦 Mis Pedidos</h5>
-                <button class="btn btn-sm btn-outline-light" onclick="cargarMisPedidos()">🔄 Actualizar Estado</button>
+        <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+        <div id="content">
+            <!-- BARRA SUPERIOR DE ACCIONES -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 d-print-none">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn-toggle-sidebar fw-bold" onclick="toggleSidebar()" title="Ocultar / Mostrar Menú">
+                        ☰ Menú
+                    </button>
+                    <h2 class="text-gold fw-bold mb-0" id="titulo-seccion-actual">📋 Menú para Clientes</h2>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#modalCarrito">
+                        🛒 Carrito (<span id="cant-carrito">0</span>)
+                    </button>
+                    <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalPerfil" onclick="cargarDatosPerfil()">
+                        👤 Mi Perfil
+                    </button>
+                </div>
             </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th># Pedido</th>
-                                <th>Detalle</th>
-                                <th>Total</th>
-                                <th>Estado actual</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabla-mis-pedidos">
-                            <!-- Se carga dinámicamente -->
-                        </tbody>
-                    </table>
+
+            <!-- SECCIÓN 1: MENÚ Y CATÁLOGO DE PLATOS -->
+            <div id="seccion-menu" class="d-print-none">
+                <!-- FILTRADO Y BÚSQUEDA DE PLATOS -->
+                <div class="card card-custom shadow-sm mb-4 border-0 p-3">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <input type="text" id="input-buscar" class="form-control" placeholder="🔍 Buscar plato por nombre..." onkeyup="filtrarPlatos()">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="select-categoria" class="form-select" onchange="filtrarPlatos()">
+                                <option value="">Todas las categorías</option>
+                                <option value="Entradas">Entradas</option>
+                                <option value="Platos Fuertes">Platos Fuertes</option>
+                                <option value="Bebidas">Bebidas</option>
+                                <option value="Postres">Postres</option>
+                                <option value="Licores">Licores</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATÁLOGO DE PLATOS -->
+                <h4 class="mb-4 text-gold">🍽️ Selecciona tus Platos</h4>
+                <div id="contenedor-platos" class="row">
+                    <!-- Platos dinámicos -->
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: SEGUIMIENTO DE PEDIDOS -->
+            <div id="seccion-pedidos" class="d-none d-print-none">
+                <div class="card card-custom shadow-sm mb-4 border-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-gold">📦 Historial de Mis Pedidos</h5>
+                        <button class="btn btn-sm btn-outline-light" onclick="cargarMisPedidos()">🔄 Actualizar Estado</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th># Pedido</th>
+                                        <th>Fecha de Compra</th>
+                                        <th>Detalle</th>
+                                        <th>Entrega / Pago</th>
+                                        <th>Total</th>
+                                        <th>Estado actual</th>
+                                        <th>Factura</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-mis-pedidos">
+                                    <!-- Se carga dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- PASO 3: FILTRADO Y BÚSQUEDA DE PLATOS -->
-        <div class="card card-custom shadow-sm mb-4 border-0 p-3">
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <input type="text" id="input-buscar" class="form-control" placeholder="🔍 Buscar plato por nombre..." onkeyup="filtrarPlatos()">
+    <!-- MODAL DE FACTURA / RECIBO DE COMPRA -->
+    <div class="modal fade" id="modalFactura" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom border-warning" id="area-impresion-factura">
+                <div class="modal-header border-secondary">
+                    <div>
+                        <h5 class="modal-title text-gold fw-bold mb-0">🧾 Recibo de Compra</h5>
+                        <small class="text-white-50" id="fac-subtitulo">Comprobante de tu pedido</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white d-print-none" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="col-md-4">
-                    <select id="select-categoria" class="form-select" onchange="filtrarPlatos()">
-                        <option value="">Todas las categorías</option>
-                        <option value="Entradas">Entradas</option>
-                        <option value="Platos Fuertes">Platos Fuertes</option>
-                        <option value="Bebidas">Bebidas</option>
-                        <option value="Postres">Postres</option>
-                    </select>
+                <div class="modal-body p-4" id="contenido-factura"></div>
+                <div class="modal-footer border-secondary d-print-none">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-gold" onclick="imprimirFactura()">🖨️ Imprimir / PDF</button>
                 </div>
             </div>
-        </div>
-
-        <!-- CATÁLOGO DE PLATOS -->
-        <h3 class="mb-4 text-gold">📋 Selecciona tus Platos</h3>
-        <div id="contenedor-platos" class="row">
-            <!-- Platos dinámicos -->
         </div>
     </div>
 
@@ -124,6 +326,27 @@
                     <ul id="lista-carrito" class="list-group mb-3">
                         <!-- Ítems del carrito -->
                     </ul>
+                    <div class="mb-3">
+                        <label for="carrito-mesa" class="form-label small fw-bold">Mesa / Entrega</label>
+                        <select id="carrito-mesa" class="form-select">
+                            <option value="Para Llevar">Para Llevar</option>
+                            <option value="Mesa 1">Mesa 1</option>
+                            <option value="Mesa 2">Mesa 2</option>
+                            <option value="Mesa 3">Mesa 3</option>
+                            <option value="Mesa 4">Mesa 4</option>
+                            <option value="Barra">Barra</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="carrito-pago" class="form-label small fw-bold">Medio de Pago</label>
+                        <select id="carrito-pago" class="form-select">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Nequi">Nequi</option>
+                            <option value="Daviplata">Daviplata</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Transferencia">Transferencia</option>
+                        </select>
+                    </div>
                     <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
                         <span>Total:</span>
                         <span id="total-carrito" class="text-gold">$0</span>
@@ -134,7 +357,7 @@
         </div>
     </div>
 
-    <!-- PASO 2: MODAL MI PERFIL -->
+    <!-- MODAL MI PERFIL -->
     <div class="modal fade" id="modalPerfil" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content modal-content-custom">
@@ -172,18 +395,81 @@
         const API_PLATOS = "http://localhost:8080/api/platos";
         const API_PEDIDOS = "http://localhost:8080/api/pedidos";
         const API_USUARIOS = "http://localhost:8080/api/usuarios";
-        
-        let listaPlatosGeneral = []; // Copia global de platos para filtrado
+
+        let listaPlatosGeneral = [];
         let carrito = [];
+        let misPedidosCache = [];
+        let perfilClienteCache = null;
 
         document.addEventListener("DOMContentLoaded", () => {
             cargarPlatos();
             cargarMisPedidos();
         });
 
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("collapsed");
+        }
+
+        function mostrarSeccion(idSeccion) {
+            document.getElementById("seccion-menu").classList.add("d-none");
+            document.getElementById("seccion-pedidos").classList.add("d-none");
+
+            document.getElementById("btn-sec-menu").classList.remove("active");
+            document.getElementById("btn-sec-pedidos").classList.remove("active");
+
+            document.getElementById(idSeccion).classList.remove("d-none");
+
+            const tituloHeader = document.getElementById("titulo-seccion-actual");
+            if (idSeccion === "seccion-menu") {
+                document.getElementById("btn-sec-menu").classList.add("active");
+                tituloHeader.innerText = "📋 Menú para Clientes";
+                cargarPlatos();
+            } else if (idSeccion === "seccion-pedidos") {
+                document.getElementById("btn-sec-pedidos").classList.add("active");
+                tituloHeader.innerText = "📦 Mis Pedidos";
+                cargarMisPedidos();
+            }
+        }
+
         function cerrarSesion() {
             localStorage.clear();
-            window.location.href = "login.html";
+            sessionStorage.clear();
+            window.location.replace("login.html");
+        }
+
+        function formatearUrlImagen(imagenStr) {
+            if (!imagenStr || imagenStr.trim() === "") return "https://via.placeholder.com/300x200?text=Sin+Imagen";
+            let url = imagenStr.trim();
+            if (url.startsWith("uploads/")) url = url.replace("uploads/", "");
+            if (url.includes("imgur.com") && !url.includes("i.imgur.com")) {
+                const idImgur = url.split('/').pop().replace('a_', '');
+                return `https://i.imgur.com/${idImgur}.jpg`;
+            }
+            if (url.startsWith("http://") || url.startsWith("https://")) return url;
+            return `http://localhost:8080/uploads/${url}`;
+        }
+
+        function formatearFechaPedido(fechaValor) {
+            if (!fechaValor) return `<span class="text-white-50 small">Sin fecha</span>`;
+            const fecha = new Date(fechaValor);
+            if (isNaN(fecha.getTime())) {
+                return `<span class="small">${fechaValor}</span>`;
+            }
+            const diaMesAno = fecha.toLocaleDateString("es-CO", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+            const hora = fecha.toLocaleTimeString("es-CO", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+            return `
+                <div class="small">
+                    <div class="fw-semibold text-light">${diaMesAno}</div>
+                    <div class="text-white-50">${hora}</div>
+                </div>
+            `;
         }
 
         async function cargarPlatos() {
@@ -207,18 +493,19 @@
 
             platos.forEach(plato => {
                 const nombreEscapado = plato.nombre.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                
+                const urlImg = formatearUrlImagen(plato.imagen || plato.imagenUrl || "");
+
                 contenedor.innerHTML += `
                     <div class="col-md-4 mb-4">
                         <div class="card card-custom h-100 shadow-sm">
-                            <img src="${plato.imagen}" class="card-img-top" alt="${plato.nombre}" style="height: 200px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'">
+                            <img src="${urlImg}" class="card-img-top" alt="${plato.nombre}" style="height: 200px; object-fit: cover;" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'">
                             <div class="card-body d-flex flex-column justify-content-between">
                                 <div>
                                     <h5 class="card-title text-gold">${plato.nombre}</h5>
                                     <p class="card-text text-light small">${plato.descripcion || 'Sin descripción.'}</p>
                                 </div>
                                 <div>
-                                    <p class="card-text text-gold fw-bold fs-5 mb-2">$${plato.precio}</p>
+                                    <p class="card-text text-gold fw-bold fs-5 mb-2">$${(plato.precio || 0).toLocaleString('es-CO')}</p>
                                     <button class="btn btn-gold w-100" onclick="agregarAlCarrito('${nombreEscapado}', ${plato.precio})">
                                         ➕ Agregar al Carrito
                                     </button>
@@ -230,7 +517,6 @@
             });
         }
 
-        // LÓGICA PASO 3: FILTRAR PLATOS POR NOMBRE Y CATEGORÍA
         function filtrarPlatos() {
             const busqueda = document.getElementById("input-buscar").value.toLowerCase();
             const categoria = document.getElementById("select-categoria").value;
@@ -244,55 +530,179 @@
             renderizarPlatos(platosFiltrados);
         }
 
+        async function obtenerPerfilCliente(email) {
+            if (perfilClienteCache && perfilClienteCache.email === email) {
+                return perfilClienteCache;
+            }
+            try {
+                const res = await fetch(`${API_USUARIOS}/perfil?email=${encodeURIComponent(email)}`);
+                if (res.ok) {
+                    perfilClienteCache = await res.json();
+                    return perfilClienteCache;
+                }
+            } catch (err) {
+                console.warn("No se pudo obtener perfil del cliente:", err);
+            }
+            return null;
+        }
+
         async function cargarMisPedidos() {
             const correoCliente = localStorage.getItem("email") || "juan.echeverry-ca@uniminuto.edu.co";
-            
+
             try {
                 const res = await fetch(API_PEDIDOS);
                 if (!res.ok) throw new Error("Error en la petición de pedidos");
-                
+
                 const pedidos = await res.json();
                 const tabla = document.getElementById("tabla-mis-pedidos");
                 tabla.innerHTML = "";
 
-                const misPedidos = pedidos.filter(p => p.clienteEmail === correoCliente);
+                const misPedidos = pedidos
+                    .filter(p => p.clienteEmail === correoCliente)
+                    .sort((a, b) => (b.id || 0) - (a.id || 0));
+
+                misPedidosCache = misPedidos;
 
                 if (misPedidos.length === 0) {
-                    tabla.innerHTML = `<tr><td colspan="4" class="text-center text-light p-3">No has realizado ningún pedido aún.</td></tr>`;
+                    tabla.innerHTML = `<tr><td colspan="7" class="text-center text-light p-3">No has realizado ningún pedido aún.</td></tr>`;
                     return;
                 }
 
                 misPedidos.forEach(p => {
                     const estado = (p.estado || "PENDIENTE").toUpperCase();
                     let badgeClass = "bg-warning text-dark";
-                    let textoFormateado = "PENDIENTE";
+                    let textoFormateado = "⏳ PENDIENTE";
 
-                    if (estado === "EN_PREPARACION") {
+                    if (estado === "EN_PREPARACION" || estado === "PREPARANDO") {
                         badgeClass = "bg-info text-dark";
                         textoFormateado = "👨‍🍳 EN PREPARACIÓN";
+                    } else if (estado === "LISTO") {
+                        badgeClass = "bg-primary";
+                        textoFormateado = "🔔 LISTO";
                     } else if (estado === "ENTREGADO") {
                         badgeClass = "bg-success";
                         textoFormateado = "✅ ENTREGADO";
-                    } else if (estado === "CANCELADO") {
+                    } else if (estado === "CANCELADO" || estado === "REEMBOLSADO") {
                         badgeClass = "bg-danger";
-                        textoFormateado = "❌ CANCELADO";
-                    } else {
-                        badgeClass = "bg-warning text-dark";
-                        textoFormateado = "⏳ PENDIENTE";
+                        textoFormateado = `❌ ${estado}`;
                     }
+
+                    const mesaTexto = p.numeroMesa ? p.numeroMesa : "Para Llevar";
+                    const pagoTexto = p.medioPago ? p.medioPago : "Efectivo";
 
                     tabla.innerHTML += `
                         <tr>
                             <td><strong>#${p.id}</strong></td>
+                            <td>${formatearFechaPedido(p.fecha)}</td>
                             <td>${p.detallePlatos}</td>
-                            <td class="text-gold fw-bold">$${p.total}</td>
+                            <td>
+                                <div class="small">
+                                    <span class="text-light">📍 ${mesaTexto}</span><br>
+                                    <span class="text-white-50">💳 ${pagoTexto}</span>
+                                </div>
+                            </td>
+                            <td class="text-gold fw-bold">$${(p.total || 0).toLocaleString('es-CO')}</td>
                             <td><span class="badge ${badgeClass}">${textoFormateado}</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-warning" onclick="verFacturaCliente(${p.id})">
+                                        🧾 Ver Factura
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light" onclick="toggleReciboCliente(${p.id})" title="Ver recibo rápido aquí mismo">
+                                        👁️
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="fila-recibo-cli-${p.id}" class="d-none">
+                            <td colspan="7" class="p-3">
+                                <div class="recibo-inline" id="contenedor-recibo-cli-${p.id}">
+                                    <span class="text-white-50 small">Cargando recibo...</span>
+                                </div>
+                            </td>
                         </tr>
                     `;
                 });
             } catch (err) {
                 console.error("Error al cargar mis pedidos:", err);
             }
+        }
+
+        async function construirReciboCliente(pedido) {
+            const usuario = await obtenerPerfilCliente(pedido.clienteEmail);
+            const nombreCliente = pedido.nombreCliente || usuario?.nombre || localStorage.getItem("nombre") || "Cliente";
+            const cedulaTexto = usuario?.cedula ? ` (CC ${usuario.cedula})` : "";
+            const fechaTexto = pedido.fecha
+                ? new Date(pedido.fecha).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })
+                : "Fecha no disponible";
+
+            const platos = (pedido.detallePlatos || "")
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const listaPlatos = platos.length > 0
+                ? platos.map(plato => `<li class="list-group-item bg-transparent text-light border-secondary px-0 py-1">${plato}</li>`).join("")
+                : `<li class="list-group-item bg-transparent text-white-50 border-secondary px-0 py-1">Sin detalle</li>`;
+
+            return {
+                subtitulo: `Recibo #FAC-${String(pedido.id).padStart(5, "0")} • Pedido #${pedido.id} • ${fechaTexto}`,
+                cuerpo: `
+                    <div class="mb-3 pb-2 border-bottom border-secondary small">
+                        <div><strong class="text-gold">Cliente:</strong> ${nombreCliente}${cedulaTexto}</div>
+                        <div><strong class="text-gold">Correo:</strong> ${pedido.clienteEmail || "—"}</div>
+                        <div><strong class="text-gold">Mesa / Entrega:</strong> ${pedido.numeroMesa || "Para Llevar"}</div>
+                        <div><strong class="text-gold">Medio de Pago:</strong> ${pedido.medioPago || "Efectivo"}</div>
+                        <div><strong class="text-gold">Estado:</strong> ${pedido.estado || "PENDIENTE"}</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="small fw-bold text-gold mb-1">Platos / Productos</div>
+                        <ul class="list-group list-group-flush small">${listaPlatos}</ul>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-warning">
+                        <span class="fw-bold">Total</span>
+                        <span class="fw-bold fs-4 text-gold">$${(pedido.total || 0).toLocaleString("es-CO")}</span>
+                    </div>
+                `
+            };
+        }
+
+        async function toggleReciboCliente(pedidoId) {
+            const fila = document.getElementById(`fila-recibo-cli-${pedidoId}`);
+            const contenedor = document.getElementById(`contenedor-recibo-cli-${pedidoId}`);
+            const pedido = misPedidosCache.find(p => p.id === pedidoId);
+            if (!fila || !contenedor || !pedido) return;
+
+            const seVaAAbrir = fila.classList.contains("d-none");
+            fila.classList.toggle("d-none");
+
+            if (seVaAAbrir) {
+                const info = await construirReciboCliente(pedido);
+                contenedor.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="text-gold">${info.subtitulo}</strong>
+                        <button class="btn btn-sm btn-warning text-dark fw-bold" onclick="verFacturaCliente(${pedido.id})">
+                            🖨️ Abrir / Imprimir
+                        </button>
+                    </div>
+                    ${info.cuerpo}
+                `;
+            }
+        }
+
+        async function verFacturaCliente(pedidoId) {
+            const pedido = misPedidosCache.find(p => p.id === pedidoId);
+            if (!pedido) return;
+
+            const info = await construirReciboCliente(pedido);
+            document.getElementById("fac-subtitulo").innerText = info.subtitulo;
+            document.getElementById("contenido-factura").innerHTML = info.cuerpo;
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("modalFactura")).show();
+        }
+
+        function imprimirFactura() {
+            window.print();
         }
 
         function agregarAlCarrito(nombre, precio) {
@@ -318,14 +728,14 @@
                     <li class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between align-items-center">
                         <div>
                             <span>${item.nombre}</span>
-                            <span class="fw-bold ms-2 text-gold">$${item.precio}</span>
+                            <span class="fw-bold ms-2 text-gold">$${item.precio.toLocaleString('es-CO')}</span>
                         </div>
                         <button class="btn btn-sm btn-danger" onclick="eliminarDelCarrito(${index})">✕</button>
                     </li>
                 `;
             });
 
-            document.getElementById("total-carrito").innerText = `$${total}`;
+            document.getElementById("total-carrito").innerText = `$${total.toLocaleString('es-CO')}`;
         }
 
         function eliminarDelCarrito(index) {
@@ -342,11 +752,15 @@
             const detalle = carrito.map(p => p.nombre).join(", ");
             const totalSuma = carrito.reduce((acc, p) => acc + p.precio, 0);
             const correoCliente = localStorage.getItem("email") || "juan.echeverry-ca@uniminuto.edu.co";
+            const numeroMesa = document.getElementById("carrito-mesa")?.value || "Para Llevar";
+            const medioPago = document.getElementById("carrito-pago")?.value || "Efectivo";
 
             const datosPedido = {
                 clienteEmail: correoCliente,
                 detallePlatos: detalle,
                 total: totalSuma,
+                numeroMesa: numeroMesa,
+                medioPago: medioPago,
                 estado: "PENDIENTE"
             };
 
@@ -361,7 +775,7 @@
                     alert("¡Pedido realizado con éxito! Tu comida está en preparación.");
                     carrito = [];
                     actualizarCarritoUI();
-                    
+
                     const modalElement = document.getElementById('modalCarrito');
                     const modalInstance = bootstrap.Modal.getInstance(modalElement);
                     if (modalInstance) {
@@ -378,7 +792,6 @@
             }
         }
 
-        // LÓGICA PASO 2: PERFIL DE USUARIO
         async function cargarDatosPerfil() {
             const email = localStorage.getItem("email") || "juan.echeverry-ca@uniminuto.edu.co";
             document.getElementById("perfil-email").value = email;
@@ -387,6 +800,7 @@
                 const res = await fetch(`${API_USUARIOS}/perfil?email=${encodeURIComponent(email)}`);
                 if (res.ok) {
                     const usuario = await res.json();
+                    perfilClienteCache = usuario;
                     document.getElementById("perfil-nombre").value = usuario.nombre || "";
                     document.getElementById("perfil-telefono").value = usuario.telefono || "";
                     document.getElementById("perfil-direccion").value = usuario.direccion || "";
@@ -413,6 +827,7 @@
                 });
 
                 if (res.ok) {
+                    perfilClienteCache = null;
                     alert("¡Perfil actualizado con éxito!");
                     const modalElement = document.getElementById('modalPerfil');
                     const modalInstance = bootstrap.Modal.getInstance(modalElement);

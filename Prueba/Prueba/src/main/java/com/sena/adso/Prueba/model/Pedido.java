@@ -12,20 +12,20 @@ public class Pedido {
     private Long id;
 
     private String clienteEmail;
-    
+
     @Column(length = 1000)
     private String detallePlatos; // Ej: "Bandeja Paisa x1, Cazuela de mariscos x1"
-    
+
     private Double total;
     private String estado = "PENDIENTE"; // PENDIENTE, EN_PREPARACION, ENTREGADO, CANCELADO
-    
+
     @Column(name = "numero_mesa")
     private String numeroMesa; // Ej: "Mesa 1", "Mesa 2", "Barra", "Para Llevar"
 
     @Column(name = "medio_pago")
     private String medioPago = "Efectivo"; // Efectivo, Tarjeta, Nequi, Daviplata, Transferencia
 
-    private LocalDateTime fecha = LocalDateTime.now();
+    private LocalDateTime fecha;
 
     // Campo transitorio para inyectar el nombre del cliente obtenido de la tabla usuarios
     @Transient
@@ -40,6 +40,13 @@ public class Pedido {
         this.total = total;
         this.numeroMesa = numeroMesa;
         this.medioPago = medioPago;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.fecha == null) {
+            this.fecha = LocalDateTime.now();
+        }
     }
 
     // Getters y Setters

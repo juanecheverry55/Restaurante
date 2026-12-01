@@ -17,13 +17,16 @@ public class Usuario {
     private Long id;
 
     private String nombre;
+
+    @Column(unique = true)
+    private String cedula;
+
     private String email;
     private String password;
     private String rol; // "ADMIN" o "CLIENTE"
     private String telefono;
     private String direccion;
 
-    // Campos para la recuperación segura de contraseña mediante Código / Token
     @Column(name = "reset_token")
     private String resetToken;
 
@@ -32,15 +35,17 @@ public class Usuario {
 
     public Usuario() {}
 
-    public Usuario(String nombre, String email, String password, String rol) {
+    public Usuario(String nombre, String cedula, String email, String password, String rol) {
         this.nombre = nombre;
+        this.cedula = cedula;
         this.email = email;
         this.password = password;
         this.rol = rol;
     }
 
-    public Usuario(String nombre, String email, String password, String rol, String telefono, String direccion) {
+    public Usuario(String nombre, String cedula, String email, String password, String rol, String telefono, String direccion) {
         this.nombre = nombre;
+        this.cedula = cedula;
         this.email = email;
         this.password = password;
         this.rol = rol;
@@ -54,6 +59,9 @@ public class Usuario {
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getCedula() { return cedula; }
+    public void setCedula(String cedula) { this.cedula = cedula; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -70,7 +78,6 @@ public class Usuario {
     public String getDireccion() { return direccion; }
     public void setDireccion(String direccion) { this.direccion = direccion; }
 
-    // Getters y Setters para Token / Código de Recuperación
     public String getResetToken() { return resetToken; }
     public void setResetToken(String resetToken) { this.resetToken = resetToken; }
 
